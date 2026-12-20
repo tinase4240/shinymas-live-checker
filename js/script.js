@@ -493,7 +493,7 @@ function renderUnitBars(all, collected) {
 }
 
 // ---- シェア画像（Canvas）。ダークモードに左右されないよう配色は固定 ----
-const IMG = { w: 1200, h: 840, bg: "#f6f7fb", text: "#1f2430", muted: "#5d6578", track: "#e3e6ef", accent: "#3b6fd8" };
+const IMG = { w: 1200, bg: "#f6f7fb", text: "#1f2430", muted: "#5d6578", track: "#e3e6ef", accent: "#3b6fd8" };
 const IMG_FONT = '"Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif';
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -516,12 +516,15 @@ function drawShareImage(canvas) {
     const { all, collected } = compute();
     const rate = percent(collected.size, all.size);
     const held = allLives().filter(l => !isUpcoming(l)).length;
+    const stats = unitStats(all, collected);
+    const colW = 510, gap = 60, rowH = 74, top = 345;   // 60 + 510 + 60 + 510 + 60 = 1200
+    const h = top + Math.ceil(stats.length / 2) * rowH + 51;   // 高さはユニット数（2列の行数）に合わせる
     const ctx = canvas.getContext("2d");
     canvas.width = IMG.w;
-    canvas.height = IMG.h;
+    canvas.height = h;
 
     ctx.fillStyle = IMG.bg;
-    ctx.fillRect(0, 0, IMG.w, IMG.h);
+    ctx.fillRect(0, 0, IMG.w, h);
     ctx.textBaseline = "alphabetic";
 
     ctx.fillStyle = IMG.text;
@@ -540,8 +543,6 @@ function drawShareImage(canvas) {
     drawBar(ctx, 60, 265, IMG.w - 120, 22, rate);
 
     // ユニット別（2列）
-    const stats = unitStats(all, collected);
-    const colW = 510, gap = 60, rowH = 74, top = 345;   // 60 + 510 + 60 + 510 + 60 = 1200
     stats.forEach((st, i) => {
         const x = 60 + (i % 2) * (colW + gap);
         const y = top + Math.floor(i / 2) * rowH;
@@ -570,7 +571,7 @@ function drawShareImage(canvas) {
     ctx.textAlign = "right";
     ctx.fillStyle = IMG.muted;
     ctx.font = `22px ${IMG_FONT}`;
-    ctx.fillText(`${location.origin}${location.pathname}（非公式）`, IMG.w - 60, IMG.h - 24);
+    ctx.fillText(`${location.origin}${location.pathname}（非公式）`, IMG.w - 60, h - 24);
 }
 
 let shareImageUrl = null;

@@ -19,9 +19,13 @@ CACHE = Path(__file__).resolve().parent / ".cache"
 UA = {"User-Agent": "Mozilla/5.0 (shinymas-live-checker build script)"}
 
 
+def cache_path(url):
+    return CACHE / (hashlib.sha1(url.encode()).hexdigest() + ".txt")
+
+
 def fetch(url, delay=1.0):
     CACHE.mkdir(exist_ok=True)
-    f = CACHE / (hashlib.sha1(url.encode()).hexdigest() + ".txt")
+    f = cache_path(url)
     if f.exists():
         return f.read_text(encoding="utf-8")
     req = urllib.request.Request(url, headers=UA)
@@ -88,9 +92,11 @@ def famitsu_blocks(url):
 # ---------------------------------------------------------------- livefans
 def livefans_songs(event_id):
     """セットリスト欄の曲名（ttl 要素の先頭テキスト）。メモ欄（出演者ラベル等）は含めない。"""
-    raw = fetch(f"https://www.livefans.jp/events/{event_id}")
+    url = f"https://www.livefans.jp/events/{event_id}"
+    raw = fetch(url)
     start = raw.find('class="setBlock')
     if start < 0:
+        cache_path(url).unlink(missing_ok=True)   # 未登録のページはキャッシュしない（登録後に取り直す）
         return []
     end = raw.find("※サイトの性質上", start)
     seg = raw[start:end if end > 0 else len(raw)]
@@ -100,6 +106,8 @@ def livefans_songs(event_id):
         title = html.unescape(re.sub(r"<[^>]+>", "", head)).strip()
         if title and not NON_SONG.match(title):
             songs.append(title)
+    if not songs:
+        cache_path(url).unlink(missing_ok=True)
     return songs
 
 

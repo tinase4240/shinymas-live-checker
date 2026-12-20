@@ -2175,5 +2175,85 @@
         ]
       }
     ]
+  },
+  {
+    "id": "t28",
+    "name": "shiny, the first REFRAC7IONS \" Still blue \"",
+    "lives": [
+      {
+        "id": "28-01",
+        "name": "DAY1",
+        "date": "2026-12-19",
+        "songs": [
+          "カウントダウンラブ",
+          "KAWAII♡めたもる交響曲",
+          "キミ恋Cue世主♡",
+          "また明日",
+          "輝きにかわる",
+          "We can go now!",
+          "相合学舎",
+          "SUPER DUPER DREAMER",
+          "散花-sanka-",
+          "BEAST MODE",
+          "Broken Halo",
+          "紅花-benibana-",
+          "還り水-KAERIMIZU-",
+          "Karma",
+          "Ring Ring Ringの魔法",
+          "AnsokuKaku45°",
+          "Monad",
+          "街角メランコリー",
+          "ロンリー・デイト水性白書",
+          "Real Mind Shakes",
+          "NEO THEORY FANTASY",
+          "アイノウ",
+          "ボーダーレス・ノンストレス",
+          "Oh Yeah!!",
+          "完全上昇DAYS",
+          "Tokyo自由系*ガール",
+          "My time",
+          "24:00 Lazy Blue",
+          "Spread the Wings!!",
+          "OVERLAY OF HOPES"
+        ]
+      },
+      {
+        "id": "28-02",
+        "name": "DAY2",
+        "date": "2026-12-20",
+        "songs": [
+          "ボーダーレス・ノンストレス",
+          "Oh Yeah!!",
+          "完全上昇DAYS",
+          "ビーチブレイバー",
+          "常咲の庭",
+          "GOTCHA",
+          "学祭革命夜明け前",
+          "Karma",
+          "Ring Ring Ringの魔法",
+          "AnsokuKaku45°",
+          "Monad",
+          "街角メランコリー",
+          "ロンリー・デイト水性白書",
+          "SUPER DUPER DREAMER",
+          "散花-sanka-",
+          "BEAST MODE",
+          "Broken Halo",
+          "紅花-benibana-",
+          "還り水-KAERIMIZU-",
+          "Forbidden Paradise",
+          "ハピリリ",
+          "過純性ブリーチ",
+          "Tokyo自由系*ガール",
+          "My time",
+          "24:00 Lazy Blue",
+          "カウントダウンラブ",
+          "KAWAII♡めたもる交響曲",
+          "キミ恋Cue世主♡",
+          "Spread the Wings!!",
+          "OVERLAY OF HOPES"
+        ]
+      }
+    ]
   }
 ]

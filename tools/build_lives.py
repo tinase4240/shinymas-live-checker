@@ -23,9 +23,12 @@ from sources import (livefans_songs, norm_key, wiki_blocks, wiki_song_dictionary
 P = "THE IDOLM@STER SHINY COLORS "
 W = "wiki"
 L = "livefans"
+M = "manual"
 
 # (tour_id, ツアー名, [(live_id, 公演名, 日付, 取得元, 突き合わせ用livefans ID or None)])
 # 取得元: (W, wikiページ名, Set List内のブロック番号 or None) / (L, livefans event id)
+#         / (M, [曲名]) = livefans 未登録の間だけ公式セットリストから手入力。livefans に載ったら突き合わせて差分を警告する
+#           （一致を確認したら (L, id) に切り替える）
 LIVES = [
     ("t01", "1stLIVE FLY TO THE SHINY SKY", [
         ("01-01", "DAY1", "2019-03-09", (W, P + "1stLIVE FLY TO THE SHINY SKY", None), 1084121),
@@ -155,6 +158,25 @@ LIVES = [
         ("25-01", "DAY1", "2026-09-26", (L, 1950445), None),
         ("25-02", "DAY2", "2026-09-27", (L, 1950447), None),
     ]),
+    # PJ: REFRAC7IONS（シャニソン発の7ユニット）の1stライブ。セトリは公式のセットリスト画像から手入力（2026-12-20）
+    ("t28", "shiny, the first REFRAC7IONS \" Still blue \"", [
+        ("28-01", "DAY1", "2026-12-19", (M, [
+            "カウントダウンラブ", "KAWAII♡めたもる交響曲", "キミ恋Cue世主♡", "また明日", "輝きにかわる",
+            "We can go now!", "相合学舎", "SUPER DUPER DREAMER", "散花-sanka-", "BEAST MODE",
+            "Broken Halo", "紅花-benibana-", "還り水-KAERIMIZU-", "Karma", "Ring Ring Ringの魔法",
+            "AnsokuKaku45°", "Monad", "街角メランコリー", "ロンリー・デイト水性白書", "Real Mind Shakes",
+            "NEO THEORY FANTASY", "アイノウ", "ボーダーレス・ノンストレス", "Oh Yeah!!", "完全上昇DAYS",
+            "Tokyo自由系*ガール", "My time", "24:00 Lazy Blue", "Spread the Wings!!", "OVERLAY OF HOPES",
+        ]), 1950448),
+        ("28-02", "DAY2", "2026-12-20", (M, [
+            "ボーダーレス・ノンストレス", "Oh Yeah!!", "完全上昇DAYS", "ビーチブレイバー", "常咲の庭",
+            "GOTCHA", "学祭革命夜明け前", "Karma", "Ring Ring Ringの魔法", "AnsokuKaku45°",
+            "Monad", "街角メランコリー", "ロンリー・デイト水性白書", "SUPER DUPER DREAMER", "散花-sanka-",
+            "BEAST MODE", "Broken Halo", "紅花-benibana-", "還り水-KAERIMIZU-", "Forbidden Paradise",
+            "ハピリリ", "過純性ブリーチ", "Tokyo自由系*ガール", "My time", "24:00 Lazy Blue",
+            "カウントダウンラブ", "KAWAII♡めたもる交響曲", "キミ恋Cue世主♡", "Spread the Wings!!", "OVERLAY OF HOPES",
+        ]), 1950449),
+    ]),
 ]
 
 # wiki の曲ページ名 → 日本語曲名（titlejp が空・誤りの曲だけ手で補う）
@@ -255,8 +277,21 @@ def main():
     for tour_id, tour_name, lives in LIVES:
         entries = []
         for live_id, name, date, src, check in lives:
-            lf_id = check if src[0] == W else src[1]
-            songs = list(dict.fromkeys(canon(t) for t in livefans_songs(lf_id)))
+            if src[0] == M:
+                songs = list(dict.fromkeys(canon(t) for t in src[1]))
+                lf = list(dict.fromkeys(canon(t) for t in livefans_songs(check))) if check else []
+                if not lf:
+                    problems.append(f"{live_id} livefans にセットリスト未登録（手入力のまま）")
+                elif {norm_key(s) for s in lf} != {norm_key(s) for s in songs}:
+                    mk, lk = {norm_key(s) for s in songs}, {norm_key(s) for s in lf}
+                    problems.append(
+                        f"{live_id} 手入力と livefans が不一致: 手入力のみ={[s for s in songs if norm_key(s) not in lk]} "
+                        f"livefansのみ={[s for s in lf if norm_key(s) not in mk]}")
+                else:
+                    problems.append(f"{live_id} 手入力と livefans が一致（取得元を (L, {check}) に切り替え可）")
+            else:
+                lf_id = check if src[0] == W else src[1]
+                songs = list(dict.fromkeys(canon(t) for t in livefans_songs(lf_id)))
             if not songs:
                 no_song.append(f"{date} {tour_name} {name}")
             if src[0] == W and live_id not in KNOWN_WIKI_ERRORS:
