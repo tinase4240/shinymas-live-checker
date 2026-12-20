@@ -221,6 +221,13 @@ function renderLives() {
                 persist();
                 update();
             });
+            // カードのどこを押してもチェックを切り替える（label 内は label 自身が切り替えるので除く）
+            if (!upcoming) {
+                card.classList.add("is-clickable");
+                card.addEventListener("click", e => {
+                    if (!e.target.closest("label")) box.click();
+                });
+            }
 
             card.append(h, date, count, label);
             grid.appendChild(card);

@@ -101,6 +101,7 @@ section { margin: 28px 0; }
 .live-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .live-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); }
 .live-card.is-attended { border-color: var(--accent); background: var(--accent-soft); }
+.live-card.is-clickable { cursor: pointer; user-select: none; }
 .live-card h4 { margin: 0 0 4px; font-size: .95rem; }
 .live-meta { margin: 0; font-size: .8rem; color: var(--muted); }
 .live-meta.empty { color: var(--warn); }
