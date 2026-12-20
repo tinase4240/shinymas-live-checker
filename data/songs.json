@@ -79,6 +79,7 @@
     "283体操": "other",
     "365日のストーリー": "noctchill",
     "After Run": "shhis",
+    "After the glory days": "illumination",
     "Ambitious Eve": "all",
     "Anniversary": "alstroemeria",
     "Another Rampage": "straylight",
@@ -131,6 +132,7 @@
     "Here for you": "noctchill",
     "Hide & Attack": "straylight",
     "Hold on me": "straylight",
+    "I=WE": "illumination",
     "Imaginary": "cometik",
     "Imitation Ghost": "straylight",
     "KAWAII♡めたもる交響曲": "cutiefinder",
@@ -290,6 +292,7 @@
     "似セ者": "cometik",
     "僕らだけの未来の空": "noctchill",
     "全力アンサー": "houkago",
+    "凪ぐ": "noctchill",
     "千夜アリア": "antica",
     "夢が夢じゃなくなるその日まで": "noctchill",
     "夢咲きAfter school": "houkago",
@@ -308,6 +311,7 @@
     "愛しき日々": "noctchill",
     "愛なView": "all",
     "感謝のコントレイル": "all",
+    "戴冠式は滅びの朝に": "antica",
     "拝啓タイムカプセル": "houkago",
     "放課後マギア": "houkago",
     "散花-sanka-": "higanryu",
@@ -363,6 +367,10 @@
     "疾風ザブングル",
     "Naraku",
     "泡沫に染まる",
-    "BEAM"
+    "BEAM",
+    "I=WE",
+    "After the glory days",
+    "戴冠式は滅びの朝に",
+    "凪ぐ"
   ]
 }

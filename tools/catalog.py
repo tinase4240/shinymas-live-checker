@@ -281,4 +281,16 @@ HSV色空間
 SOLAR WAY -10 colors-
 BEAM
 OVERLAY OF HOPES
+I=WE
+After the glory days
+戴冠式は滅びの朝に
+凪ぐ
+キミ恋Cue世主♡
+AnsokuKaku45°
+Monad
+完全上昇DAYS
+Broken Halo
+ロンリー・デイト水性白書
+還り水-KAERIMIZU-
+24:00 Lazy Blue
 """.strip().splitlines()
