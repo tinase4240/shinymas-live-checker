@@ -72,6 +72,8 @@ UNIT_OVERRIDES = {
     "シャイニーエクササイズ": OTHER_ID,
     "想像のつばさ": OTHER_ID,
     "ホムラインビテーション": OTHER_ID,   # ページに歌唱者の記載がない
+    # AXE8 の放課後クライマックスガールズの曲。wiki の歌唱者は illumination STARS と誤記（2026-12-20 時点）
+    "After the glory days": "houkago",
     # PJ: REFRAC7IONS の曲
     **{song: uid for uid, _, songs in REFRAC_UNITS for song in songs},
 }
