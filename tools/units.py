@@ -25,18 +25,20 @@ UNITS = [
     ("shhis", "SHHis", "SHHis", ["Nichika Nanakusa", "Mikoto Aketa"]),
     ("cometik", "CoMETIK", "CoMETIK", ["Luca Ikaruga", "Hana Suzuki", "Haruki Ikuta"]),
 ]
-# PJ: REFRAC7IONS（シャニソン発、既存ユニットを横断して組んだ7ユニット）。(id, 表示名, オリジナル曲)
-# wiki の歌唱者の記述は元ユニットのアイドル名なので自動判定できない。曲は手で割り当てる
-# （所属は "Still blue" の公式セットリスト画像の表記による。アレンジカバーは元の曲のユニットのまま）
+# PJ: REFRAC7IONS（シャニソン発、既存ユニットを横断して組んだ7ユニット）。(id, 表示名, wikiでの表記, 手で割り当てる曲)
+# wiki の説明文に REFRAC7IONS のユニット名（"sung by ''Fumage''" 等）があればそのユニットにする。
+# wiki に曲ページがない曲だけ手で割り当てる（所属は "Still blue" の公式セットリスト画像の表記による）。
+# アレンジカバーは元の曲のユニットのまま
 REFRAC_UNITS = [
-    ("cutiefinder", "I'm a Cutie Finder", ["カウントダウンラブ", "KAWAII♡めたもる交響曲", "キミ恋Cue世主♡"]),
-    ("fumage", "Fumage", ["Karma", "AnsokuKaku45°", "Monad"]),
-    ("sonicheart", "Sonic Heart (and Signal)", ["ボーダーレス・ノンストレス", "Oh Yeah!!", "完全上昇DAYS"]),
-    ("sigmadesire", "Σ Desire", ["SUPER DUPER DREAMER", "BEAST MODE", "Broken Halo"]),
-    ("futaritraveler", "ザ・ふたりトラベラー", ["Ring Ring Ringの魔法", "街角メランコリー", "ロンリー・デイト水性白書"]),
-    ("higanryu", "彼岸流", ["散花-sanka-", "紅花-benibana-", "還り水-KAERIMIZU-"]),
-    ("no1feelalone", "No 1 feel alone", ["Tokyo自由系*ガール", "My time", "24:00 Lazy Blue"]),
+    ("cutiefinder", "I'm a Cutie Finder", "I'm a Cutie Finder", []),
+    ("fumage", "Fumage", "Fumage", ["AnsokuKaku45°"]),
+    ("sonicheart", "Sonic Heart (and Signal)", "Sonic Heart", []),
+    ("sigmadesire", "Σ Desire", "Σ Desire", []),
+    ("futaritraveler", "ザ・ふたりトラベラー", "FutariTraveler", []),
+    ("higanryu", "彼岸流", "Higanryu", []),
+    ("no1feelalone", "No 1 feel alone", "No 1 feel alone", []),
 ]
+_REFRAC = [(uid, re.compile(re.escape(wiki), re.I)) for uid, _, wiki, _ in REFRAC_UNITS]
 # ユニットに収まらない曲の区分（UNITS・REFRAC_UNITS の後ろに並ぶ）
 ALL_ID, CROSS_ID, OTHER_ID = "all", "cross", "other"
 EXTRA = [(ALL_ID, "全体曲"), (CROSS_ID, "ユニット横断"), (OTHER_ID, "その他")]
@@ -77,7 +79,7 @@ UNIT_OVERRIDES = {
     # デュエプレとのコラボ曲。wiki に曲ページがない
     "放っておかないファイヴァーズ": "houkago",
     # PJ: REFRAC7IONS の曲
-    **{song: uid for uid, _, songs in REFRAC_UNITS for song in songs},
+    **{song: uid for uid, _, _, songs in REFRAC_UNITS for song in songs},
 }
 
 
@@ -85,6 +87,9 @@ def unit_of_sentence(sentence):
     """wiki の説明文からユニットIDを決める。決められなければ None。"""
     if "SCSongUnit" in sentence:
         return ALL_ID
+    for uid, rx in _REFRAC:   # REFRAC7IONS の曲は元ユニットのアイドル名も並ぶので先に見る
+        if rx.search(sentence):
+            return uid
     units, idols = set(), set()
     for m in _TOKEN.finditer(sentence):
         tok = m.group(0).lower()
@@ -104,5 +109,5 @@ def unit_of_sentence(sentence):
 
 def unit_list():
     return [{"id": uid, "name": name} for uid, name, _, _ in UNITS] + \
-           [{"id": uid, "name": name} for uid, name, _ in REFRAC_UNITS] + \
+           [{"id": uid, "name": name} for uid, name, _, _ in REFRAC_UNITS] + \
            [{"id": uid, "name": name} for uid, name in EXTRA]
