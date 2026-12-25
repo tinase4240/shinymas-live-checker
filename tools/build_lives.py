@@ -5,7 +5,7 @@
 - セットリスト: 全公演 livefans.jp（ファン投稿）を基準にする。比較できた全公演でファミ通のレポートと一致
   （wiki が誤っていた2公演は KNOWN_WIKI_ERRORS に記録）
 - 5thLIVE以前は英語ファンwiki shinycolors.wiki のセットリストと突き合わせ、差分があれば警告を出す
-- 公演ごとの歌唱者: imas-db.jp（IMASDB で公演と対応づけ、units.performer_names で表記をそろえる）
+- 披露順と公演ごとの歌唱者: imas-db.jp（IMASDB で公演と対応づけ、units.performer_names で表記をそろえる）
 - 曲名は NFKC・小文字・記号除去のキー(norm_key)で同一曲とみなし、wiki の日本語曲名を優先して表記を統一する
   livefans の誤字は ALIASES で公式表記に直す
 
@@ -180,8 +180,9 @@ LIVES = [
     ]),
 ]
 
-# live_id → (imas-db.jp のライブイベントのページ, ページ内の何番目のセットリストか)。公演ごとの歌唱者の取得元。
-# ページがない公演は SINGERS_MANUAL で補う。歌唱者のない曲は、画面では曲の分類（ユニット名）を出す
+# live_id → (imas-db.jp のライブイベントのページ, ページ内の何番目のセットリストか)。披露順と公演ごとの歌唱者の取得元
+# （livefans は曲目は正しいが、曲順が実際と違う公演が多い）。
+# ページがない公演は SETLIST_MANUAL で補う。歌唱者のない曲は、画面では曲の分類（ユニット名）を出す
 IMASDB = {
     "01-01": ("shinycolors1st0309.html", 0),
     "01-02": ("shinycolors1st0309.html", 0),
@@ -256,15 +257,18 @@ IMASDB = {
     "28-02": ("shinycolors_refrac7ions_sb.html", 1),
 }
 
-# imas-db.jp にページがない公演の歌唱者。livefans の記載による（Ambitious Eve と Spread the Wings!! は記載なし）
-SINGERS_MANUAL = {
-    "03-01": {
-        "We can go now!": ["イルミネーションスターズ"],
-        "NEO THEORY FANTASY": ["アンティーカ"],
-        "ビーチブレイバー": ["放課後クライマックスガールズ"],
-        "Bloomy!": ["アルストロメリア"],
-        "Wandering Dream Chaser": ["ストレイライト"],
-    },
+# imas-db.jp にページがない公演の [(曲名, [歌唱者])]。順番は shinycolors.wiki、歌唱者は livefans の記載による
+# （Ambitious Eve と Spread the Wings!! は歌唱者の記載なし）
+SETLIST_MANUAL = {
+    "03-01": [
+        ("Ambitious Eve", []),
+        ("We can go now!", ["イルミネーションスターズ"]),
+        ("NEO THEORY FANTASY", ["アンティーカ"]),
+        ("ビーチブレイバー", ["放課後クライマックスガールズ"]),
+        ("Bloomy!", ["アルストロメリア"]),
+        ("Wandering Dream Chaser", ["ストレイライト"]),
+        ("Spread the Wings!!", []),
+    ],
 }
 
 # wiki の曲ページ名 → 日本語曲名（titlejp が空・誤りの曲だけ手で補う）
@@ -307,26 +311,28 @@ def strip_version(title):
     return title.strip()
 
 
-def live_singers(live, canon, problems):
-    """公演の {曲名: [歌唱者]}。同じ公演で2回以上披露された曲は歌唱者を合わせる。"""
-    if live["id"] in SINGERS_MANUAL:
-        return SINGERS_MANUAL[live["id"]]
-    if live["id"] not in IMASDB:
-        problems.append(f"{live['id']} 歌唱者の取得元なし（IMASDB に追加）")
-        return {}
-    page, index = IMASDB[live["id"]]
-    found = {}
-    for title, performers in imasdb_tables(page)[index]:
-        names, unknown = units.performer_names(performers)
-        if unknown:
-            problems.append(f"{live['id']} 歌唱者を解釈できない: {title} / {unknown}")
-        found.setdefault(norm_key(canon(title)), []).extend(names)
-    singers = {s: units.tidy_performers(found.get(norm_key(s), [])) for s in live["songs"]}
-    missing = [s for s, names in singers.items() if not names]
-    extra = sorted(set(found) - {norm_key(s) for s in live["songs"]})
-    if missing or extra:
-        problems.append(f"{live['id']} imasdb と曲目が不一致: 歌唱者なし={missing} imasdbのみ={extra}")
-    return {s: names for s, names in singers.items() if names}
+def live_setlist(live, listed, canon, problems):
+    """公演の [{song, singers}]（披露順。2回披露された曲は2回）。listed は songs の元になった曲名（重複あり・順不同）。"""
+    if live["id"] in SETLIST_MANUAL:
+        rows = SETLIST_MANUAL[live["id"]]
+    elif live["id"] in IMASDB:
+        page, index = IMASDB[live["id"]]
+        rows = []
+        for title, performers in imasdb_tables(page)[index]:
+            names, unknown = units.performer_names(performers)
+            if unknown:
+                problems.append(f"{live['id']} 歌唱者を解釈できない: {title} / {unknown}")
+            rows.append((title, names))
+    else:
+        problems.append(f"{live['id']} 披露順・歌唱者の取得元なし（IMASDB に追加）")
+        return [{"song": s, "singers": []} for s in listed]
+    songs = {norm_key(s): s for s in listed}
+    keys = [norm_key(canon(title)) for title, _ in rows]
+    if sorted(keys) != sorted(norm_key(s) for s in listed):
+        problems.append(f"{live['id']} imasdb と曲目が不一致: "
+                        f"imasdbのみ={[k for k in keys if k not in songs]} "
+                        f"imasdbになし={[s for k, s in songs.items() if k not in keys]}（または披露回数の違い）")
+    return [{"song": songs.get(key) or canon(title), "singers": names} for key, (title, names) in zip(keys, rows)]
 
 
 def write_songs(all_songs, unperformed, wiki_pages, by_page, problems):
@@ -384,11 +390,13 @@ def main():
         return canon(jp)
 
     out, no_song = [], []
+    orders = {}                # live_id → 曲名（重複あり。順番は livefans のままなので披露順とは限らない）
     for tour_id, tour_name, lives in LIVES:
         entries = []
         for live_id, name, date, src, check in lives:
             if src[0] == M:
-                songs = list(dict.fromkeys(canon(t) for t in src[1]))
+                order = [canon(t) for t in src[1]]
+                songs = list(dict.fromkeys(order))
                 lf = list(dict.fromkeys(canon(t) for t in livefans_songs(check))) if check else []
                 if not lf:
                     problems.append(f"{live_id} livefans にセットリスト未登録（手入力のまま）")
@@ -401,7 +409,8 @@ def main():
                     problems.append(f"{live_id} 手入力と livefans が一致（取得元を (L, {check}) に切り替え可）")
             else:
                 lf_id = check if src[0] == W else src[1]
-                songs = list(dict.fromkeys(canon(t) for t in livefans_songs(lf_id)))
+                order = [canon(t) for t in livefans_songs(lf_id)]
+                songs = list(dict.fromkeys(order))
             if not songs:
                 no_song.append(f"{date} {tour_name} {name}")
             if src[0] == W and live_id not in KNOWN_WIKI_ERRORS:
@@ -414,12 +423,13 @@ def main():
                         f"{live_id} wiki と livefans が不一致: wikiのみ={[s for s in wiki_songs if norm_key(s) not in lk]} "
                         f"livefansのみ={[s for s in songs if norm_key(s) not in wk]}")
             entries.append({"id": live_id, "name": name, "date": date, "songs": songs})
+            orders[live_id] = order
         out.append({"id": tour_id, "name": tour_name, "lives": entries})
 
     # 曲名の表記が決まってから歌唱者を付ける
     for tour in out:
         for live in tour["lives"]:
-            live["singers"] = live_singers(live, canon, problems)
+            live["setlist"] = live_setlist(live, orders[live["id"]], canon, problems)
 
     dest = Path(__file__).resolve().parent.parent / "data" / "lives.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

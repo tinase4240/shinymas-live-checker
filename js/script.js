@@ -28,6 +28,7 @@ function todayISO() {
 const today = todayISO();
 const isUpcoming = live => live.date > today;       // ISO日付なので文字列比較でよい
 const hasSongs = live => live.songs.length > 0;
+const setlistOf = live => live.setlist || live.songs.map(song => ({ song, singers: [] }));   // 古いデータがキャッシュに残っていても動くように
 const allLives = () => tours.flatMap(t => t.lives);
 
 const unitOf = song => units[unitIndex(song)];
@@ -295,7 +296,7 @@ function renderLives() {
 
             const count = document.createElement("p");
             count.className = "live-meta" + (hasSongs(live) ? "" : " empty");
-            count.textContent = hasSongs(live) ? `${live.songs.length}曲` : "セットリスト未登録";
+            count.textContent = hasSongs(live) ? `${setlistOf(live).length}曲` : "セットリスト未登録";
 
             const label = document.createElement("label");
             const upcoming = isUpcoming(live);
@@ -334,19 +335,20 @@ function renderLives() {
 // 公演のセットリストをダイアログで表示する
 function showSetlist(tour, live) {
     setText("setlist-title", `${tour.name} ${live.name}`);
-    setText("setlist-meta", `${live.date}　${live.songs.length}曲`);
+    // setlist は披露順（2回披露された曲は2回）。songs は重複なしで、回収率の集計に使う
+    const setlist = setlistOf(live);
+    setText("setlist-meta", `${live.date}　${setlist.length}曲`);
     const list = document.getElementById("setlist-songs");
-    list.replaceChildren(...live.songs.map(song => {
+    list.replaceChildren(...setlist.map(({ song, singers }) => {
         const item = document.createElement("li");
         const row = document.createElement("div");
         row.className = "song-main";
         const name = songButton(song);
         openSongOnClick(item, song);
         // その公演で実際に歌ったメンバー。データがない曲は曲の分類を出す
-        const singers = live.singers?.[song];
         const badge = document.createElement("span");
         badge.className = "unit-badge singers";
-        badge.textContent = singers ? singers.join("、") : unitOf(song).name;
+        badge.textContent = singers.length ? singers.join("、") : unitOf(song).name;
         row.append(name, badge);
         item.appendChild(row);
         return item;

@@ -166,9 +166,11 @@ footer a { color: var(--accent); }
     .live-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 560px) {
-    .page-nav { padding: 6px 4px; gap: 0; }
-    .page-nav button { padding: 6px 6px; font-size: .78rem; }
-    .nav-count { margin-left: 1px; font-size: .7rem; }
+    /* 5つのタブが横に収まるように、件数はタブ名の下に置く */
+    .page-nav { padding: 4px; gap: 0; }
+    .page-nav button { flex: 1 1 auto; padding: 4px 2px; font-size: .76rem; line-height: 1.35; border-radius: 10px; }
+    .page-nav button:first-child, .page-nav button:last-child { margin: 0; }
+    .nav-count { display: block; margin-left: 0; font-size: .68rem; }
     .unit-bars { grid-template-columns: 1fr; }
     .cards-4 { grid-template-columns: repeat(2, 1fr); }
     .cards-3 { grid-template-columns: repeat(3, 1fr); }
