@@ -133,8 +133,8 @@ UNIT_IDOLS = {name: [next(_order) for _ in members]
               for uid in ("illumination", "alstroemeria", "houkago", "antica", "noctchill",
                           "straylight", "shhis", "cometik")
               for u, name, _, members in UNITS if u == uid}
-EVERYONE = "全員"
-_GROUPS = {n: n for n in [*UNIT_IDOLS, *(n for _, n, _, _ in REFRAC_UNITS), EVERYONE,
+EVERYONE = "シャイニーカラーズ"   # 出演者全員で歌った曲の表示名（imasdb の表記は「全員」）
+_GROUPS = {n: n for n in [*UNIT_IDOLS, *(n for _, n, _, _ in REFRAC_UNITS),
                           "Team.Stella", "Team.Luna", "Team.Sol", "ALEV-1", "デビ太郎",
                           "ナイトウィッチ", "ポップゾンビ", "スイートアニマル", "ジョイフルデビル"]}
 _GROUPS |= {"シーズ": "SHHis", "コメティック": "CoMETIK"}
@@ -145,7 +145,7 @@ def performer_names(text):
     text = re.sub(r"\s*\((?:※|\*\d+)\)", "", text)                                      # 注記の印
     text = re.sub(r"\s*\((?:[^():]*・)?(?:コーラス|バックダンス|演劇パート参加)[^():]*:(?:[^()]|\([^()]*\))*\)", "", text)
     text = re.sub(r"([^\s(),]+)\(([^()]+)\)", lambda m: m[1] if m[1] in CAST else m[0], text)  # アイドル(キャスト)
-    if text.startswith(EVERYONE):                                                       # 全員 (○○を含む)
+    if text.startswith("全員"):                                                       # 全員 (○○を含む)
         return [EVERYONE], []
     text = re.sub(r"([^\s(),]+) \(([^()]+)\)", lambda m: m[2] if m[1] in _GROUPS else m[0], text)  # ユニット (歌ったメンバー)
     names, unknown = [], []

@@ -25,7 +25,7 @@ python3 tools/build_lives.py     # data/lives.json を再生成（標準ライ�
 データ生成（Python）とフロント（素の HTML/JS）が `data/lives.json` と `data/songs.json` で繋がっている。
 
 - **`data/songs.json`**: `{units: [{id, name}], songs: {曲名: ユニットID}, unperformed: [曲名]}`。`unperformed` は `tools/catalog.py` の全曲リストのうち、どの公演の `songs` にも無い曲（回収率には含めず「未披露」タブに出す）。`units` の並びが画面の表示順。生成物なので直接編集しない。
-- **`data/lives.json`**: `ツアー[] → lives[] → songs[]（日本語曲名）, singers{曲名: [歌唱者]}`。`singers` はその公演で実際に歌ったメンバー（全員そろっていればユニット名、出演者全員なら「全員」）で、セットリスト表示だけに使う。集計・分類は `songs.json` のユニットのまま。**生成物なので直接編集しない**。`build_lives.py` 側を直して再生成する。
+- **`data/lives.json`**: `ツアー[] → lives[] → songs[]（日本語曲名）, singers{曲名: [歌唱者]}`。`singers` はその公演で実際に歌ったメンバー（全員そろっていればユニット名、出演者全員なら「シャイニーカラーズ」）で、セットリスト表示だけに使う。集計・分類は `songs.json` のユニットのまま。**生成物なので直接編集しない**。`build_lives.py` 側を直して再生成する。
 - **`tools/build_lives.py`**: 公演の定義 `LIVES`（tour_id / live_id / 日付 / 取得元 / livefans event ID）と、曲名の正規化テーブル（`ALIASES` = livefans の誤字訂正、`SONG_OVERRIDES` = 日本語名の補完、`KNOWN_WIKI_ERRORS` = wiki側の誤りと判断した公演）を持つ。セットリストは全公演 livefans を基準とし、5thLIVE以前は shinycolors.wiki と突き合わせて差分を警告する。livefans 未登録の公演は取得元 `(M, [曲名])` で公式セトリを手入力し、livefans に載ったら突き合わせて警告する（一致したら `(L, id)` に切り替える）。セットリストが空の livefans ページはキャッシュしない。歌唱者は `IMASDB`（live_id → アイマスDBのページと表の番号）から取り、`units.performer_names` でアイドル名・ユニット名にそろえる。新公演は `IMASDB` にも追加する。
 - **`tools/sources.py`**: 取得元ごとのパーサ（livefans / ファミ通 / shinycolors.wiki）と `norm_key`（NFKC・小文字・記号除去）。同じ曲は `norm_key` が同じなら同一曲として、wiki の `titlejp` に表記を統一する。バージョン違い・歌唱者違いも1曲として数える。
 - **`tools/catalog.py`**: 公式音源の全曲リスト（配信サービスの曲リスト由来、YouTube投稿は除外済み）。`build_lives.py` が `canon()`（版違いを畳む）を通して `lives.json` の曲と突き合わせる。
