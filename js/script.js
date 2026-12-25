@@ -98,7 +98,7 @@ function applyTheme(theme) {
 
 document.addEventListener("DOMContentLoaded", async () => {
     setupTabs();
-    setupSetlist();
+    setupDialogs();
     applyTheme(load(THEME_KEY));
     document.getElementById("theme-toggle").addEventListener("click", () => {
         const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -259,9 +259,8 @@ function showSetlist(tour, live) {
         const item = document.createElement("li");
         const row = document.createElement("div");
         row.className = "song-main";
-        const name = document.createElement("span");
-        name.className = "song-name";
-        name.textContent = song;
+        const name = songButton(song);
+        openSongOnClick(item, song);
         const badge = document.createElement("span");
         badge.className = "unit-badge";
         badge.textContent = unitOf(song).name;
@@ -273,11 +272,60 @@ function showSetlist(tour, live) {
     list.scrollTop = 0;
 }
 
-function setupSetlist() {
-    const dialog = document.getElementById("setlist");
-    document.getElementById("setlist-close").addEventListener("click", () => dialog.close());
-    // 中身は内側の div が覆っているので、dialog 自身へのクリックは枠の外（背景）
-    dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+// 曲が披露された公演をダイアログで表示する（セットリストの上に重ねて開くこともある）
+function showSong(song) {
+    const list = performances().get(song) || [];
+    const mine = list.filter(p => attended.has(p.live.id)).length;
+    setText("song-dialog-title", song);
+    setText("song-dialog-meta", `${unitOf(song).name}　披露 ${list.length}公演（参加済み ${mine}公演）`);
+    const box = document.getElementById("song-dialog-lives");
+    box.replaceChildren(...list.map(({ live, tour }) => {
+        const item = document.createElement("li");
+        const row = document.createElement("div");
+        row.className = "song-main";
+        const name = document.createElement("span");
+        name.className = "song-name";
+        name.textContent = `${tour} ${live.name}`;
+        row.appendChild(name);
+        if (attended.has(live.id)) {
+            const badge = document.createElement("span");
+            badge.className = "unit-badge";
+            badge.textContent = "参加済み";
+            row.appendChild(badge);
+        }
+        const date = document.createElement("span");
+        date.className = "song-in";
+        date.textContent = live.date;
+        item.append(row, date);
+        return item;
+    }));
+    document.getElementById("song-dialog").showModal();
+    box.scrollTop = 0;
+}
+
+// 曲名のボタン（キーボードでも開けるようにする。クリックは行側でまとめて受ける）
+function songButton(song) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "song-name live-open";
+    btn.textContent = song;
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.setAttribute("aria-label", `${song}が披露された公演を表示`);
+    return btn;
+}
+
+function openSongOnClick(row, song) {
+    row.classList.add("is-song-link");
+    row.addEventListener("click", () => showSong(song));
+}
+
+function setupDialogs() {
+    for (const id of ["setlist", "song-dialog"]) {
+        const dialog = document.getElementById(id);
+        document.getElementById(`${id}-close`).addEventListener("click", () => dialog.close());
+        // 中身は内側の div が覆っているので、dialog 自身へのクリックは枠の外（背景）
+        dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+    }
 }
 
 // 回収率などの集計
@@ -355,13 +403,11 @@ function perfNote(list) {
 function songItem(song, noteLabel, noteList, count) {
     const item = document.createElement("div");
     item.className = "song-item";
+    openSongOnClick(item, song);
 
     const main = document.createElement("div");
     main.className = "song-main";
-    const name = document.createElement("span");
-    name.className = "song-name";
-    name.textContent = song;
-    main.appendChild(name);
+    main.appendChild(songButton(song));
     if (count !== undefined) {
         const badge = document.createElement("span");
         badge.className = "unit-badge";

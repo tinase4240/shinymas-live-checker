@@ -84,6 +84,7 @@
         <div role="tabpanel" id="panel-uncollected" aria-labelledby="tab-uncollected" hidden>
             <section>
                 <h2>未回収楽曲（ユニット別）</h2>
+                <p class="sub list-sub">曲を押すと、披露された公演を表示します</p>
                 <div id="uncollected-list" class="song-box"><p>読み込み中</p></div>
             </section>
         </div>
@@ -91,7 +92,7 @@
         <div role="tabpanel" id="panel-collected" aria-labelledby="tab-collected" hidden>
             <section>
                 <h2>回収済み楽曲（聴いた回数順）</h2>
-                <p class="sub list-sub">参加済みにした公演のうち、その曲が披露された公演の数です</p>
+                <p class="sub list-sub">参加済みにした公演のうち、その曲が披露された公演の数です。曲を押すと、披露された公演をすべて表示します</p>
                 <div id="collected-list" class="song-box"></div>
             </section>
         </div>
@@ -115,6 +116,19 @@
                 <button id="setlist-close" class="btn" type="button">閉じる</button>
             </div>
             <ol id="setlist-songs" class="setlist-songs"></ol>
+        </div>
+    </dialog>
+
+    <dialog id="song-dialog" class="setlist" aria-labelledby="song-dialog-title">
+        <div class="setlist-in">
+            <div class="setlist-head">
+                <div>
+                    <h2 id="song-dialog-title"></h2>
+                    <p class="live-meta" id="song-dialog-meta"></p>
+                </div>
+                <button id="song-dialog-close" class="btn" type="button">閉じる</button>
+            </div>
+            <ul id="song-dialog-lives" class="setlist-songs song-lives"></ul>
         </div>
     </dialog>
 
