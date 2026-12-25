@@ -98,6 +98,7 @@ function applyTheme(theme) {
 
 document.addEventListener("DOMContentLoaded", async () => {
     setupTabs();
+    setupSetlist();
     applyTheme(load(THEME_KEY));
     document.getElementById("theme-toggle").addEventListener("click", () => {
         const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -194,7 +195,18 @@ function renderLives() {
             card.className = "live-card" + (attended.has(live.id) ? " is-attended" : "");
 
             const h = document.createElement("h4");
-            h.textContent = live.name;
+            if (hasSongs(live)) {
+                // キーボードでも開けるようにボタンにする（クリックはカード側でまとめて受ける）
+                const open = document.createElement("button");
+                open.type = "button";
+                open.className = "live-open";
+                open.textContent = live.name;
+                open.setAttribute("aria-haspopup", "dialog");
+                open.setAttribute("aria-label", `${live.name}のセットリストを表示`);
+                h.appendChild(open);
+            } else {
+                h.textContent = live.name;
+            }
 
             const date = document.createElement("p");
             date.className = "live-meta";
@@ -221,11 +233,11 @@ function renderLives() {
                 persist();
                 update();
             });
-            // カードのどこを押してもチェックを切り替える（label 内は label 自身が切り替えるので除く）
-            if (!upcoming) {
+            // カードを押すとセットリストを開く（「参加済み」の行はチェックの切り替えなので除く）
+            if (hasSongs(live)) {
                 card.classList.add("is-clickable");
                 card.addEventListener("click", e => {
-                    if (!e.target.closest("label")) box.click();
+                    if (!e.target.closest("label")) showSetlist(tour, live);
                 });
             }
 
@@ -236,6 +248,36 @@ function renderLives() {
         section.append(head, grid);
         container.appendChild(section);
     }
+}
+
+// 公演のセットリストをダイアログで表示する
+function showSetlist(tour, live) {
+    setText("setlist-title", `${tour.name} ${live.name}`);
+    setText("setlist-meta", `${live.date}　${live.songs.length}曲`);
+    const list = document.getElementById("setlist-songs");
+    list.replaceChildren(...live.songs.map(song => {
+        const item = document.createElement("li");
+        const row = document.createElement("div");
+        row.className = "song-main";
+        const name = document.createElement("span");
+        name.className = "song-name";
+        name.textContent = song;
+        const badge = document.createElement("span");
+        badge.className = "unit-badge";
+        badge.textContent = unitOf(song).name;
+        row.append(name, badge);
+        item.appendChild(row);
+        return item;
+    }));
+    document.getElementById("setlist").showModal();
+    list.scrollTop = 0;
+}
+
+function setupSetlist() {
+    const dialog = document.getElementById("setlist");
+    document.getElementById("setlist-close").addEventListener("click", () => dialog.close());
+    // 中身は内側の div が覆っているので、dialog 自身へのクリックは枠の外（背景）
+    dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 }
 
 // 回収率などの集計

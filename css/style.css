@@ -103,11 +103,26 @@ section { margin: 28px 0; }
 .live-card.is-attended { border-color: var(--accent); background: var(--accent-soft); }
 .live-card.is-clickable { cursor: pointer; user-select: none; }
 .live-card h4 { margin: 0 0 4px; font-size: .95rem; }
+.live-open { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.live-open:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.live-card.is-clickable:hover { border-color: var(--accent); }
 .live-meta { margin: 0; font-size: .8rem; color: var(--muted); }
 .live-meta.empty { color: var(--warn); }
-.live-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-weight: bold; font-size: .9rem; cursor: pointer; }
+.live-check { display: flex; gap: 8px; align-items: center; margin: 6px -14px -12px; padding: 8px 14px 12px; font-weight: bold; font-size: .9rem; cursor: pointer; }
 .live-check.disabled { cursor: not-allowed; color: var(--muted); font-weight: normal; }
 .live-check input { width: 18px; height: 18px; }
+
+.setlist { width: min(560px, calc(100vw - 24px)); max-height: 85vh; max-height: 85dvh; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); overflow: hidden; }
+.setlist[open] { display: flex; }
+.setlist::backdrop { background: rgba(0, 0, 0, .5); }
+.setlist-in { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.setlist-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.setlist-head h2 { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+.setlist-head .btn { flex: none; }
+.setlist-songs { margin: 0; padding: 4px 16px 12px 48px; overflow-y: auto; overscroll-behavior: contain; }
+.setlist-songs li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.setlist-songs li:last-child { border-bottom: 0; }
+.setlist-songs li::marker { color: var(--muted); font-size: .85rem; }
 
 .filter { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); margin-bottom: 10px; }
 .song-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 16px; box-shadow: var(--shadow); }
