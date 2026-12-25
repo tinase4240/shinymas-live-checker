@@ -122,6 +122,15 @@ section { margin: 28px 0; }
 .setlist-songs { margin: 0; padding: 4px 16px 12px 48px; overflow-y: auto; overscroll-behavior: contain; }
 .setlist-songs li { padding: 8px 0; border-bottom: 1px solid var(--border); }
 .setlist-songs li:last-child { border-bottom: 0; }
+.backup-text { display: block; margin: 10px 0 0; font-size: .8rem; resize: vertical; overflow-wrap: anywhere; }
+.backup-text[hidden] { display: none; }
+.import-form { display: flex; gap: 10px; margin-top: 12px; }
+.import-form .filter { flex: 1; min-width: 0; margin: 0; }
+.import-form .btn { flex: none; }
+.import-choices { padding: 16px; overflow-y: auto; }
+.import-choices .btn { width: 100%; }
+.import-choices .btn:disabled { opacity: .5; cursor: not-allowed; }
+.import-choices .sub { margin: 4px 0 16px; }
 .song-lives { padding-left: 16px; list-style: none; }
 .is-song-link { cursor: pointer; }
 .is-song-link:hover .song-name { color: var(--accent); }

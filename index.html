@@ -71,6 +71,18 @@
                     <p class="sub">Xに投稿するときは、保存した画像を添付してください</p>
                 </div>
             </section>
+
+            <section>
+                <h2>参加記録のバックアップと引き継ぎ</h2>
+                <p class="sub list-sub">参加記録はこのブラウザにだけ保存されています。引き継ぎURLをメモなどに保存しておくとバックアップになり、別の端末で開くと記録を読み込めます。URLには参加した公演の情報が含まれます</p>
+                <button id="export-url" class="btn" type="button">引き継ぎURLをコピー</button>
+                <textarea id="export-text" class="filter backup-text" rows="3" readonly hidden aria-label="引き継ぎURL"></textarea>
+                <form id="import-form" class="import-form">
+                    <input type="text" id="import-text" class="filter" autocomplete="off" placeholder="引き継ぎURLを貼り付け" aria-label="読み込む引き継ぎURL">
+                    <button class="btn" type="submit">読み込む</button>
+                </form>
+                <p class="sub" id="backup-status" role="status"></p>
+            </section>
         </div>
 
         <div role="tabpanel" id="panel-lives" aria-labelledby="tab-lives" hidden>
@@ -129,6 +141,24 @@
                 <button id="song-dialog-close" class="btn" type="button">閉じる</button>
             </div>
             <ul id="song-dialog-lives" class="setlist-songs song-lives"></ul>
+        </div>
+    </dialog>
+
+    <dialog id="import-dialog" class="setlist" aria-labelledby="import-dialog-title">
+        <div class="setlist-in">
+            <div class="setlist-head">
+                <div>
+                    <h2 id="import-dialog-title">参加記録を読み込みますか？</h2>
+                    <p class="live-meta" id="import-summary"></p>
+                </div>
+                <button id="import-dialog-close" class="btn" type="button">やめる</button>
+            </div>
+            <div class="import-choices">
+                <button id="import-merge" class="btn" type="button" aria-describedby="import-merge-note">今の記録に追加する</button>
+                <p class="sub" id="import-merge-note"></p>
+                <button id="import-replace" class="btn" type="button" aria-describedby="import-replace-note">今の記録と置き換える</button>
+                <p class="sub" id="import-replace-note"></p>
+            </div>
         </div>
     </dialog>
 

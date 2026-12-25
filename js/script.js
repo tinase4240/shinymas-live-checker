@@ -16,7 +16,7 @@ function load(key) {
     try { return localStorage.getItem(key); } catch { return null; }
 }
 function save(key, value) {
-    try { localStorage.setItem(key, value); } catch { /* 保存できなくても動作は続ける */ }
+    try { localStorage.setItem(key, value); return true; } catch { return false; /* 保存できなくても動作は続ける */ }
 }
 
 function todayISO() {
@@ -145,10 +145,91 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     renderLives();
     update();
+    setupBackup();
 });
 
+// 参加記録の引き継ぎ。公演IDを URL の # 以降に並べる（# 以降はサーバーに送信されない）
+const IMPORT_PREFIX = "#import=";
+let importing = new Set();      // 確認ダイアログに出している、読み込み待ちの公演ID
+
+function setupBackup() {
+    document.getElementById("export-url").addEventListener("click", exportRecord);
+    document.getElementById("import-form").addEventListener("submit", e => {
+        e.preventDefault();
+        askImport(document.getElementById("import-text").value);
+    });
+    document.getElementById("import-merge").addEventListener("click", () => applyImport(new Set([...attended, ...importing])));
+    document.getElementById("import-replace").addEventListener("click", () => applyImport(new Set(importing)));
+    window.addEventListener("hashchange", importFromHash);   // 開いているタブに引き継ぎURLを貼った場合
+    importFromHash();
+}
+
+async function exportRecord() {
+    if (attended.size === 0) {
+        setText("backup-status", "参加済みの公演がありません");
+        return;
+    }
+    const ids = allLives().filter(l => attended.has(l.id)).map(l => l.id);
+    const url = location.origin + location.pathname + IMPORT_PREFIX + ids.join(".");
+    const out = document.getElementById("export-text");
+    out.hidden = false;
+    out.value = url;
+    out.select();
+    let copied = true;
+    try { await navigator.clipboard.writeText(url); } catch { copied = false; }
+    setText("backup-status", copied
+        ? `${ids.length}公演分の引き継ぎURLをコピーしました`
+        : `${ids.length}公演分の引き継ぎURLです。コピーできなかったので、上の欄から手動でコピーしてください`);
+}
+
+function importFromHash() {
+    const hash = location.hash;
+    if (!hash.startsWith(IMPORT_PREFIX)) return;
+    showTab("summary");         // # を書き換え、再読み込みで確認が繰り返し出ないようにする
+    askImport(hash);
+}
+
+// 引き継ぎURLを読み取り、確認ダイアログを出す（ここではまだ保存しない）
+function askImport(text) {
+    const at = text.indexOf(IMPORT_PREFIX);
+    const ids = at < 0 ? [] : [...new Set(text.slice(at + IMPORT_PREFIX.length).match(/[0-9A-Za-z-]+/g) || [])];
+    const valid = new Set(allLives().filter(l => !isUpcoming(l)).map(l => l.id));
+    importing = new Set(ids.filter(id => valid.has(id)));
+    if (importing.size === 0) {
+        setText("backup-status", "引き継ぎURLを読み取れませんでした。URL全体が貼り付けられているか確認してください");
+        return;
+    }
+    const added = [...importing].filter(id => !attended.has(id)).length;
+    const lost = [...attended].filter(id => !importing.has(id)).length;
+    const skipped = ids.length - importing.size;
+    if (added === 0 && lost === 0) {
+        setText("backup-status", "今の記録と同じ内容です");
+        return;
+    }
+    setText("import-summary", `読み込む記録：${importing.size}公演 / 今の記録：${attended.size}公演` +
+        (skipped ? `（該当する公演がない${skipped}件は除きます）` : ""));
+    setText("import-merge-note", added ? `今の記録を残したまま、${added}公演を加えます` : "加わる公演はありません");
+    setText("import-replace-note", lost ? `今の記録にだけある${lost}公演は、参加済みから外れます` : "今の記録から外れる公演はありません");
+    document.getElementById("import-merge").disabled = added === 0;
+    const dialog = document.getElementById("import-dialog");
+    if (!dialog.open) dialog.showModal();
+}
+
+function applyImport(next) {
+    attended = next;
+    const saved = persist();
+    renderLives();
+    update();
+    document.getElementById("import-dialog").close();
+    document.getElementById("import-text").value = "";
+    setText("backup-status", saved
+        ? `読み込みました（参加済み ${attended.size}公演）`
+        : "読み込みましたが、このブラウザには保存できませんでした。ページを閉じると消えます");
+}
+
 function persist() {
-    save(STORAGE_KEY, JSON.stringify([...attended]));
+    document.getElementById("export-text").hidden = true;    // 記録が変わったら、前の記録の引き継ぎURLは隠す
+    return save(STORAGE_KEY, JSON.stringify([...attended]));
 }
 
 function setAttended(live, on) {
@@ -320,7 +401,7 @@ function openSongOnClick(row, song) {
 }
 
 function setupDialogs() {
-    for (const id of ["setlist", "song-dialog"]) {
+    for (const id of ["setlist", "song-dialog", "import-dialog"]) {
         const dialog = document.getElementById(id);
         document.getElementById(`${id}-close`).addEventListener("click", () => dialog.close());
         // 中身は内側の div が覆っているので、dialog 自身へのクリックは枠の外（背景）
