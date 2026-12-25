@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         tours = await res.json();
     } catch (err) {
         console.error(err);
-        document.getElementById("live-list").textContent = "ライブ情報を読み込めませんでした";
+        document.getElementById("live-list").textContent = "ライブ情報を読み込めませんでした。再読み込みしてください。";
         document.getElementById("uncollected-list").textContent = "";
         return;
     }
@@ -166,7 +166,7 @@ function setupBackup() {
 
 async function exportRecord() {
     if (attended.size === 0) {
-        setText("backup-status", "参加済みの公演がありません");
+        setText("backup-status", "参加済みの公演がありません。");
         return;
     }
     const ids = allLives().filter(l => attended.has(l.id)).map(l => l.id);
@@ -178,8 +178,8 @@ async function exportRecord() {
     let copied = true;
     try { await navigator.clipboard.writeText(url); } catch { copied = false; }
     setText("backup-status", copied
-        ? `${ids.length}公演分の引き継ぎURLをコピーしました`
-        : `${ids.length}公演分の引き継ぎURLです。コピーできなかったので、上の欄から手動でコピーしてください`);
+        ? `${ids.length}公演分の引き継ぎURLをコピーしました。`
+        : `${ids.length}公演分の引き継ぎURLです。上の欄からコピーしてください。`);
 }
 
 function importFromHash() {
@@ -196,20 +196,20 @@ function askImport(text) {
     const valid = new Set(allLives().filter(l => !isUpcoming(l)).map(l => l.id));
     importing = new Set(ids.filter(id => valid.has(id)));
     if (importing.size === 0) {
-        setText("backup-status", "引き継ぎURLを読み取れませんでした。URL全体が貼り付けられているか確認してください");
+        setText("backup-status", "引き継ぎURLを読み取れませんでした。URLが途中で切れていないか確認してください。");
         return;
     }
     const added = [...importing].filter(id => !attended.has(id)).length;
     const lost = [...attended].filter(id => !importing.has(id)).length;
     const skipped = ids.length - importing.size;
     if (added === 0 && lost === 0) {
-        setText("backup-status", "今の記録と同じ内容です");
+        setText("backup-status", "今の記録と同じ内容です。");
         return;
     }
-    setText("import-summary", `読み込む記録：${importing.size}公演 / 今の記録：${attended.size}公演` +
-        (skipped ? `（該当する公演がない${skipped}件は除きます）` : ""));
-    setText("import-merge-note", added ? `今の記録を残したまま、${added}公演を加えます` : "加わる公演はありません");
-    setText("import-replace-note", lost ? `今の記録にだけある${lost}公演は、参加済みから外れます` : "今の記録から外れる公演はありません");
+    setText("import-summary", `読み込む記録 ${importing.size}公演 / 今の記録 ${attended.size}公演` +
+        (skipped ? `（不明な公演${skipped}件を除く）` : ""));
+    setText("import-merge-note", added ? `今の記録に${added}公演を加えます。` : "加わる公演はありません。");
+    setText("import-replace-note", lost ? `今の記録にしかない${lost}公演は消えます。` : "消える公演はありません。");
     document.getElementById("import-merge").disabled = added === 0;
     const dialog = document.getElementById("import-dialog");
     if (!dialog.open) dialog.showModal();
@@ -223,8 +223,8 @@ function applyImport(next) {
     document.getElementById("import-dialog").close();
     document.getElementById("import-text").value = "";
     setText("backup-status", saved
-        ? `読み込みました（参加済み ${attended.size}公演）`
-        : "読み込みましたが、このブラウザには保存できませんでした。ページを閉じると消えます");
+        ? `読み込みました。参加済みは${attended.size}公演です。`
+        : "読み込みましたが、保存できませんでした。ページを閉じると消えます。");
 }
 
 function persist() {
@@ -295,7 +295,7 @@ function renderLives() {
 
             const count = document.createElement("p");
             count.className = "live-meta" + (hasSongs(live) ? "" : " empty");
-            count.textContent = hasSongs(live) ? `披露曲：${live.songs.length}曲` : "セットリスト未登録";
+            count.textContent = hasSongs(live) ? `${live.songs.length}曲` : "セットリスト未登録";
 
             const label = document.createElement("label");
             const upcoming = isUpcoming(live);
@@ -447,7 +447,7 @@ function update() {
 
     const unregistered = held.filter(l => !hasSongs(l)).length;
     document.getElementById("data-status").textContent =
-        `セットリスト登録済み ${held.length - unregistered} 公演 / 未登録 ${unregistered} 公演（未登録分は全楽曲・回収率に含まれません）`;
+        unregistered ? `セットリスト未登録の${unregistered}公演は、回収率に含めていません。` : "";
 
     setText("nav-uncollected", total - got);
     setText("nav-collected", got);
@@ -538,12 +538,12 @@ function renderUncollected(all, collected, where, matches, query) {
     box.replaceChildren();
 
     if (all.size > 0 && collected.size === all.size) {
-        box.textContent = "登録済みの全楽曲を回収済みです";
+        box.textContent = "全曲回収済みです。";
         return;
     }
     const songs = [...all].filter(s => !collected.has(s) && matches(s));
     if (songs.length === 0) {
-        box.textContent = query ? "該当する曲がありません" : "未回収の曲がありません";
+        box.textContent = query ? "該当する曲はありません。" : "未回収の曲はありません。";
         return;
     }
 
@@ -566,12 +566,12 @@ function renderUnperformed(matches, query) {
     const box = document.getElementById("unperformed-list");
     box.replaceChildren();
     if (unperformed.length === 0) {
-        box.textContent = "未披露の曲はありません";
+        box.textContent = "未披露の曲はありません。";
         return;
     }
     const songs = unperformed.filter(matches);
     if (songs.length === 0) {
-        box.textContent = "該当する曲がありません";
+        box.textContent = "該当する曲はありません。";
         return;
     }
     units.forEach((unit, i) => {
@@ -584,10 +584,7 @@ function renderUnperformed(matches, query) {
             const name = document.createElement("span");
             name.className = "song-name";
             name.textContent = song;
-            const tag = document.createElement("span");
-            tag.className = "tag-unperformed";
-            tag.textContent = "未披露";
-            item.append(name, tag);
+            item.appendChild(name);
             group.appendChild(item);
         }
         box.appendChild(group);
@@ -604,7 +601,7 @@ function renderUnperformedStatus() {
     btn.className = "link-btn";
     btn.textContent = "一覧を見る";
     btn.addEventListener("click", () => showTab("unperformed"));
-    p.append(`このほか、まだライブで披露されていない曲が ${unperformed.length} 曲あります（回収率には含まれません）。`, btn);
+    p.append(`ほかに未披露の曲が${unperformed.length}曲あります。`, btn);
 }
 
 // 回収済みの曲を、聴いた回数の多い順に表示する
@@ -613,14 +610,14 @@ function renderCollected(all, collected, heard, where, matches, query) {
     box.replaceChildren();
 
     if (collected.size === 0) {
-        box.textContent = all.size > 0 ? "参加したライブにチェックを入れると、聴いた曲がここに表示されます" : "";
+        box.textContent = all.size > 0 ? "まだありません。ライブ一覧で参加した公演にチェックを入れてください。" : "";
         return;
     }
     // 同じ回数なら ユニット順 → データ順（Array.sort は安定ソート）
     const songs = [...collected].filter(matches)
         .sort((a, b) => heard.get(b) - heard.get(a) || unitIndex(a) - unitIndex(b));
     if (songs.length === 0) {
-        box.textContent = "該当する曲がありません";
+        box.textContent = "該当する曲はありません。";
         return;
     }
     for (const song of songs) {

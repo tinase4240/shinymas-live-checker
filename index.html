@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>シャニマスライブ回収率チェッカー</title>
-    <meta name="description" content="シャニマスのライブ参加状況と、ライブで聴いた曲の回収率をチェックできる非公式ツール">
+    <meta name="description" content="参加したシャニマスのライブを選ぶと、聴いた曲の回収率と未回収曲がわかる非公式ファンサイト">
     <meta property="og:title" content="シャニマスライブ回収率チェッカー">
-    <meta property="og:description" content="シャニマスのライブ参加状況と、ライブで聴いた曲の回収率をチェックしよう">
+    <meta property="og:description" content="参加したシャニマスのライブを選ぶと、聴いた曲の回収率と未回収曲がわかります">
     <meta property="og:type" content="website">
     <script>
         try { if (localStorage.getItem("shinymasLiveCollection:theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch { /* 既定のライトのまま */ }
@@ -17,7 +17,7 @@
 <body>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false"></button>
     <header>
-        <h1>シャニマスライブ回収率チェッカー</h1>
+        <h1>シャニマスライブ<wbr>回収率チェッカー</h1>
     </header>
 
     <nav class="page-nav" role="tablist" aria-label="表示の切り替え">
@@ -35,7 +35,7 @@
 
         <div role="tabpanel" id="panel-summary" aria-labelledby="tab-summary">
             <section>
-                <h2>楽曲回収状況</h2>
+                <h2>楽曲</h2>
                 <div class="cards cards-4">
                     <div class="card"><p class="num" id="total">0</p><p>全楽曲</p></div>
                     <div class="card"><p class="num" id="collected">0</p><p>回収済み</p></div>
@@ -51,16 +51,16 @@
             </section>
 
             <section>
-                <h2>ライブ参加状況</h2>
+                <h2>ライブ</h2>
                 <div class="cards cards-3">
-                    <div class="card"><p class="num" id="live-total">0</p><p>開催済みライブ</p></div>
+                    <div class="card"><p class="num" id="live-total">0</p><p>開催済み</p></div>
                     <div class="card"><p class="num" id="live-attended">0</p><p>参加</p></div>
                     <div class="card"><p class="num" id="live-not">0</p><p>未参加</p></div>
                 </div>
                 <p class="sub" id="data-status"></p>
                 <div class="share-buttons">
-                    <button id="share-x" class="share-x" type="button">𝕏 回収率をXに投稿する</button>
-                    <button id="share-image" class="share-image" type="button">回収率の画像を作る</button>
+                    <button id="share-x" class="share-x" type="button">𝕏 に投稿</button>
+                    <button id="share-image" class="share-image" type="button">画像を作成</button>
                 </div>
                 <div id="share-preview" class="share-preview" hidden>
                     <canvas id="share-canvas" aria-label="回収率のシェア画像"></canvas>
@@ -68,13 +68,13 @@
                         <a id="share-download" class="btn" download="shinymas-live-checker.png">画像を保存</a>
                         <button id="share-native" class="btn" type="button" hidden>画像を共有</button>
                     </div>
-                    <p class="sub">Xに投稿するときは、保存した画像を添付してください</p>
+                    <p class="sub">Xには画像が自動で付きません。保存して添付してください。</p>
                 </div>
             </section>
 
             <section>
-                <h2>参加記録のバックアップと引き継ぎ</h2>
-                <p class="sub list-sub">参加記録はこのブラウザにだけ保存されています。引き継ぎURLをメモなどに保存しておくとバックアップになり、別の端末で開くと記録を読み込めます。URLには参加した公演の情報が含まれます</p>
+                <h2>バックアップ・引き継ぎ</h2>
+                <p class="sub list-sub">参加記録はこのブラウザにだけ保存されています。引き継ぎURLを控えておけば、別の端末でも読み込めます。URLを見た人には参加公演がわかります。</p>
                 <button id="export-url" class="btn" type="button">引き継ぎURLをコピー</button>
                 <textarea id="export-text" class="filter backup-text" rows="3" readonly hidden aria-label="引き継ぎURL"></textarea>
                 <form id="import-form" class="import-form">
@@ -88,31 +88,30 @@
         <div role="tabpanel" id="panel-lives" aria-labelledby="tab-lives" hidden>
             <section>
                 <h2>ライブ一覧</h2>
-                <p class="sub list-sub">公演を押すとセットリストを表示します。参加した公演は「参加済み」にチェックを入れてください</p>
+                <p class="sub list-sub">参加した公演にチェック。公演名からセットリストを見られます。</p>
                 <div id="live-list"><p>読み込み中</p></div>
             </section>
         </div>
 
         <div role="tabpanel" id="panel-uncollected" aria-labelledby="tab-uncollected" hidden>
             <section>
-                <h2>未回収楽曲（ユニット別）</h2>
-                <p class="sub list-sub">曲を押すと、披露された公演を表示します</p>
+                <h2>未回収の曲</h2>
                 <div id="uncollected-list" class="song-box"><p>読み込み中</p></div>
             </section>
         </div>
 
         <div role="tabpanel" id="panel-collected" aria-labelledby="tab-collected" hidden>
             <section>
-                <h2>回収済み楽曲（聴いた回数順）</h2>
-                <p class="sub list-sub">参加済みにした公演のうち、その曲が披露された公演の数です。曲を押すと、披露された公演をすべて表示します</p>
+                <h2>回収済みの曲</h2>
+                <p class="sub list-sub">聴いた公演が多い順</p>
                 <div id="collected-list" class="song-box"></div>
             </section>
         </div>
 
         <div role="tabpanel" id="panel-unperformed" aria-labelledby="tab-unperformed" hidden>
             <section>
-                <h2>未披露の曲（ユニット別）</h2>
-                <p class="sub list-sub">収録している単独ライブで、まだ一度も披露されていない曲です。回収率には含まれません。合同ライブなど、収録外の公演でだけ披露された曲も含みます</p>
+                <h2>未披露の曲</h2>
+                <p class="sub list-sub">単独ライブで披露されていない曲です。合同ライブなどで披露済みの曲も含みます。回収率には数えません。</p>
                 <div id="unperformed-list" class="song-box"></div>
             </section>
         </div>
@@ -148,28 +147,24 @@
         <div class="setlist-in">
             <div class="setlist-head">
                 <div>
-                    <h2 id="import-dialog-title">参加記録を読み込みますか？</h2>
+                    <h2 id="import-dialog-title">参加記録の読み込み</h2>
                     <p class="live-meta" id="import-summary"></p>
                 </div>
                 <button id="import-dialog-close" class="btn" type="button">やめる</button>
             </div>
             <div class="import-choices">
-                <button id="import-merge" class="btn" type="button" aria-describedby="import-merge-note">今の記録に追加する</button>
+                <button id="import-merge" class="btn" type="button" aria-describedby="import-merge-note">追加する</button>
                 <p class="sub" id="import-merge-note"></p>
-                <button id="import-replace" class="btn" type="button" aria-describedby="import-replace-note">今の記録と置き換える</button>
+                <button id="import-replace" class="btn" type="button" aria-describedby="import-replace-note">置き換える</button>
                 <p class="sub" id="import-replace-note"></p>
             </div>
         </div>
     </dialog>
 
     <footer>
-        <ul class="notes">
-            <li>参加したライブにチェックを入れると、ライブで披露された曲の回収率と未回収曲がわかります</li>
-            <li>非公式のファンツールです。公式とは関係ありません</li>
-            <li>曲は同じ曲なら名義やバージョンに関わらず1曲として数えます</li>
-            <li>セットリストはファン投稿データ由来です。誤りや抜けに気づいたらお知らせください</li>
-        </ul>
-        <p>セットリスト出典: <a href="https://www.livefans.jp/" target="_blank" rel="noopener noreferrer">LiveFans</a>（ファン投稿。livefans 未登録の公演は公式のセットリスト画像から手入力）。ファミ通のライブレポートおよび <a href="https://shinycolors.wiki/" target="_blank" rel="noopener noreferrer">Shinycolors Wiki</a> と照合。曲名の表記統一にも同wikiを利用。ライブ名・日程: Wikipedia「アイドルマスター シャイニーカラーズ」</p>
+        <p>非公式のファンサイトです。</p>
+        <p>バージョンや歌唱メンバーが違っても、同じ曲は1曲として数えています。</p>
+        <p>出典: <a href="https://www.livefans.jp/" target="_blank" rel="noopener noreferrer">LiveFans</a> / <a href="https://shinycolors.wiki/" target="_blank" rel="noopener noreferrer">Shinycolors Wiki</a> / ファミ通 / 公式発表のセットリスト / Wikipedia</p>
     </footer>
 </body>
 </html>
