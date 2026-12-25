@@ -47,12 +47,14 @@ python3 -m http.server 8000   # → http://localhost:8000/
 |---|---|
 | ライブ名・日程 | Wikipedia「アイドルマスター シャイニーカラーズ」 |
 | セットリスト | LiveFans（ファン投稿）。全公演これを基準にする。ただし livefans に未登録の公演（現在は Still blue の2公演）は公式のセットリスト画像から手入力し、livefans に載ったらビルド時に突き合わせる |
+| 公演ごとの歌唱者 | [アイマスDB](https://imas-db.jp/song/event/)。ページのない 03-01 だけ LiveFans の記載を手入力 |
 | 曲名の表記統一・日本語化・ユニット判定 | shinycolors.wiki の各曲ページ（`titlejp` と冒頭の歌唱者の記述） |
 
 検証の状況:
 - ファミ通のライブレポートの曲目と livefans を比較できた公演（大感謝祭の両日、我儘なまま、5.5th、6th横浜、LIVE FUN、6.5th、Over the prism、∞th、Master ShowPiece など）は曲数が一致
 - 5thLIVE以前の26公演は shinycolors.wiki のセットリストとも突き合わせ済み。食い違った2公演（2nd DAY2、SETSUNA BEAT DAY2）はファミ通の記事で確認し、wiki側の誤りと判断（`KNOWN_WIKI_ERRORS`）
 - **ファミ通等で検証できていない公演**: 6th大阪、liminal、Uka,、円環（全8公演）、螺旋、アンティーカXR（3公演）、XXXX Performance は livefans のみが根拠
+- 歌唱者は LiveFans の記載と比較し（2026-12-25、1,268曲分）、食い違ったうちファミ通で確認できた7件（10-01 OH MY GOD、13-01 の4曲、15-02 SWEET♡STEP、15-03 ハピリリ）はすべてアイマスDBが正しかった
 - livefans の曲名の誤字（`Wondering Dream Chaser` 等）は `ALIASES` で公式表記に直している。新しい公演を足すと未知の綴りが出ることがあるので、ビルド時の「wiki辞書にない曲名」を目視する
 
 ## データの更新
@@ -61,6 +63,7 @@ python3 -m http.server 8000   # → http://localhost:8000/
 
 0. 新曲が出たら `tools/catalog.py` の `CATALOG` に曲名を足す（披露済みになった曲は自動で未披露から外れる）
 1. `tools/build_lives.py` の `LIVES` に公演を追加する（livefans の event ID を指定。ID は https://www.livefans.jp/search/artist/122359 から探せる）
+   歌唱者の取得元として `IMASDB` にアイマスDBのページも追加する
 2. `python3 tools/build_lives.py` を実行する（取得結果は `tools/.cache/` に保存。更新が必要なら削除してから再実行）
 3. 出力の「警告」「wiki辞書にない曲名」を確認し、誤字があれば `ALIASES`、日本語名の欠落は `SONG_OVERRIDES` に追加する。「ユニット判定不可」と出た曲は `tools/units.py` の `UNIT_OVERRIDES` に追加する
 

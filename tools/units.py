@@ -111,3 +111,60 @@ def unit_list():
     return [{"id": uid, "name": name} for uid, name, _, _ in UNITS] + \
            [{"id": uid, "name": name} for uid, name, _, _ in REFRAC_UNITS] + \
            [{"id": uid, "name": name} for uid, name in EXTRA]
+
+
+# ---------------------------------------------------------------- 公演ごとの歌唱者
+# アイドル名 → 担当キャスト（演者がキャスト名だけで書かれている公演で使う）。並びはユニット順
+CAST = {
+    "櫻木真乃": ["関根瞳"], "風野灯織": ["近藤玲奈"], "八宮めぐる": ["峯田茉優"],
+    "大崎甘奈": ["黒木ほの香"], "大崎甜花": ["前川涼子"], "桑山千雪": ["芝崎典子"],
+    "小宮果穂": ["河野ひより"], "園田智代子": ["白石晴香"], "西城樹里": ["永井真里子"],
+    "杜野凛世": ["丸岡和佳奈"], "有栖川夏葉": ["涼本あきほ"],
+    "月岡恋鐘": ["礒部花凜"], "田中摩美々": ["菅沼千紗"], "白瀬咲耶": ["八巻アンナ"],
+    "三峰結華": ["希水しお", "成海瑠奈"], "幽谷霧子": ["結名美月"],   # 三峰結華は途中で交代
+    "浅倉透": ["和久井優"], "樋口円香": ["土屋李央"], "福丸小糸": ["田嶌紗蘭"], "市川雛菜": ["岡咲美保"],
+    "芹沢あさひ": ["田中有紀"], "黛冬優子": ["幸村恵理"], "和泉愛依": ["北原沙弥香"],
+    "七草にちか": ["紫月杏朱彩"], "緋田美琴": ["山根綺"],
+    "斑鳩ルカ": ["川口莉奈"], "鈴木羽那": ["三川華月"], "郁田はるき": ["小澤麗那"],
+}
+_IDOL_OF_CAST = {c: idol for idol, casts in CAST.items() for c in casts}
+_order = iter(CAST)
+UNIT_IDOLS = {name: [next(_order) for _ in members]
+              for uid in ("illumination", "alstroemeria", "houkago", "antica", "noctchill",
+                          "straylight", "shhis", "cometik")
+              for u, name, _, members in UNITS if u == uid}
+EVERYONE = "全員"
+_GROUPS = {n: n for n in [*UNIT_IDOLS, *(n for _, n, _, _ in REFRAC_UNITS), EVERYONE,
+                          "Team.Stella", "Team.Luna", "Team.Sol", "ALEV-1", "デビ太郎",
+                          "ナイトウィッチ", "ポップゾンビ", "スイートアニマル", "ジョイフルデビル"]}
+_GROUPS |= {"シーズ": "SHHis", "コメティック": "CoMETIK"}
+
+
+def performer_names(text):
+    """imasdb の演者の表記 → (アイドル名・ユニット名のリスト, 解釈できなかった語のリスト)。"""
+    text = re.sub(r"\s*\((?:※|\*\d+)\)", "", text)                                      # 注記の印
+    text = re.sub(r"\s*\((?:[^():]*・)?(?:コーラス|バックダンス|演劇パート参加)[^():]*:(?:[^()]|\([^()]*\))*\)", "", text)
+    text = re.sub(r"([^\s(),]+)\(([^()]+)\)", lambda m: m[1] if m[1] in CAST else m[0], text)  # アイドル(キャスト)
+    if text.startswith(EVERYONE):                                                       # 全員 (○○を含む)
+        return [EVERYONE], []
+    text = re.sub(r"([^\s(),]+) \(([^()]+)\)", lambda m: m[2] if m[1] in _GROUPS else m[0], text)  # ユニット (歌ったメンバー)
+    names, unknown = [], []
+    for tok in re.split(r"\s*(?:,|×|/|\bwith\b|アンサンブル:)\s*", text):
+        if not tok or tok == "会場のプロデューサー":
+            continue
+        name = tok if tok in CAST else _IDOL_OF_CAST.get(tok) or _GROUPS.get(tok)
+        (names if name else unknown).append(name or tok)
+    return tidy_performers(names), unknown
+
+
+def tidy_performers(names):
+    """重複を除き、ユニットの全員がそろっていればユニット名にまとめる。"""
+    names = list(dict.fromkeys(names))
+    if EVERYONE in names:
+        return [EVERYONE]
+    for unit, idols in UNIT_IDOLS.items():
+        if unit in names or (set(idols) == set(names)):
+            names = [n for n in names if n not in idols]
+            if unit not in names:
+                names.append(unit)
+    return names

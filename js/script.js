@@ -342,9 +342,11 @@ function showSetlist(tour, live) {
         row.className = "song-main";
         const name = songButton(song);
         openSongOnClick(item, song);
+        // その公演で実際に歌ったメンバー。データがない曲は曲の分類を出す
+        const singers = live.singers?.[song];
         const badge = document.createElement("span");
-        badge.className = "unit-badge";
-        badge.textContent = unitOf(song).name;
+        badge.className = "unit-badge singers";
+        badge.textContent = singers ? singers.join("、") : unitOf(song).name;
         row.append(name, badge);
         item.appendChild(row);
         return item;

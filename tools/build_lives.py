@@ -5,6 +5,7 @@
 - セットリスト: 全公演 livefans.jp（ファン投稿）を基準にする。比較できた全公演でファミ通のレポートと一致
   （wiki が誤っていた2公演は KNOWN_WIKI_ERRORS に記録）
 - 5thLIVE以前は英語ファンwiki shinycolors.wiki のセットリストと突き合わせ、差分があれば警告を出す
+- 公演ごとの歌唱者: imas-db.jp（IMASDB で公演と対応づけ、units.performer_names で表記をそろえる）
 - 曲名は NFKC・小文字・記号除去のキー(norm_key)で同一曲とみなし、wiki の日本語曲名を優先して表記を統一する
   livefans の誤字は ALIASES で公式表記に直す
 
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import units
 from catalog import CATALOG
-from sources import (livefans_songs, norm_key, wiki_blocks, wiki_song_dictionary, wiki_song_pages,
+from sources import (imasdb_tables, livefans_songs, norm_key, wiki_blocks, wiki_song_dictionary, wiki_song_pages,
                      wiki_sung_by)
 
 P = "THE IDOLM@STER SHINY COLORS "
@@ -179,6 +180,93 @@ LIVES = [
     ]),
 ]
 
+# live_id → (imas-db.jp のライブイベントのページ, ページ内の何番目のセットリストか)。公演ごとの歌唱者の取得元。
+# ページがない公演は SINGERS_MANUAL で補う。歌唱者のない曲は、画面では曲の分類（ユニット名）を出す
+IMASDB = {
+    "01-01": ("shinycolors1st0309.html", 0),
+    "01-02": ("shinycolors1st0309.html", 0),
+    "02-01": ("shinycolors2019summer.html", 0),
+    "02-02": ("shinycolors2019summer.html", 1),
+    "04-01": ("shinycolors20201031.html", 0),
+    "04-02": ("shinycolors20201101.html", 0),
+    "05-01": ("shinycolors2nd0320.html", 0),
+    "05-02": ("shinycolors2nd0321.html", 0),
+    "06-01": ("shinycolors3rd0403.html", 0),
+    "06-02": ("shinycolors3rd0404.html", 0),
+    "06-03": ("shinycolors3rd0424.html", 0),
+    "06-04": ("shinycolors3rd0425.html", 0),
+    "06-05": ("shinycolors3rd0529.html", 0),
+    "06-06": ("shinycolors3rd0530.html", 0),
+    "07-01": ("shinycolors_283fes_day1.html", 0),
+    "07-02": ("shinycolors_283fes_day2.html", 0),
+    "08-01": ("shinycolors_christmas_day1.html", 0),
+    "08-02": ("shinycolors_christmas_day2.html", 0),
+    "09-01": ("shinycolors_4th_day1.html", 0),
+    "09-02": ("shinycolors_4th_day2.html", 0),
+    "10-01": ("shinycolors_283unitlive_setsunabeat_day1.html", 0),
+    "10-02": ("shinycolors_283unitlive_setsunabeat_day2.html", 0),
+    "11-01": ("shinycolors_283unitlive_mugenbeat_day1.html", 0),
+    "11-02": ("shinycolors_283unitlive_mugenbeat_day2.html", 0),
+    "12-01": ("shinycolors_5th_day1.html", 0),
+    "12-02": ("shinycolors_5th_day2.html", 0),
+    "13-01": ("shinycolors_283production_solo_day1.html", 0),
+    "13-02": ("shinycolors_283production_solo_day2.html", 0),
+    "14-01": ("shinycolors_5_5th_day1.html", 0),
+    "14-02": ("shinycolors_5_5th_day2.html", 0),
+    "16-01": ("shinycolors_livefun_day1.html", 0),
+    "16-02": ("shinycolors_livefun_day2.html", 0),
+    "17-01": ("shinycolors_6_5th_day1.html", 0),
+    "17-02": ("shinycolors_6_5th_day2.html", 0),
+    "19-01": ("shinycolors_over_the_prism_day1.html", 0),
+    "19-02": ("shinycolors_over_the_prism_day2.html", 0),
+    "22-01": ("shinycolors_7th_rasen_day1.html", 0),
+    "22-02": ("shinycolors_7th_rasen_day2.html", 0),
+    "24-01": ("shinycolors_8th_day1.html", 0),
+    "24-02": ("shinycolors_8th_day2.html", 0),
+    "15-01": ("shinycolors_6th_bb_day1.html", 0),
+    "15-02": ("shinycolors_6th_bb_day2.html", 0),
+    "15-03": ("shinycolors_6th_ff_day1.html", 0),
+    "15-04": ("shinycolors_6th_ff_day2.html", 0),
+    "18-01": ("shinycolors_lme.html", 0),
+    "18-02": ("shinycolors_lme.html", 1),
+    "18-03": ("shinycolors_lme.html", 2),
+    "18-04": ("shinycolors_lme.html", 3),
+    "20-01": ("shinycolors_283_uka.html", 0),
+    "20-02": ("shinycolors_283_uka.html", 1),
+    "20-03": ("shinycolors_283_uka.html", 2),
+    "21-01": ("shinycolors_7th_first.html", 0),
+    "21-02": ("shinycolors_7th_first.html", 1),
+    "21-03": ("shinycolors_7th_second.html", 0),
+    "21-04": ("shinycolors_7th_second.html", 1),
+    "21-05": ("shinycolors_7th_third.html", 0),
+    "21-06": ("shinycolors_7th_third.html", 1),
+    "21-07": ("shinycolors_7th_fourth.html", 0),
+    "21-08": ("shinycolors_7th_fourth.html", 1),
+    "26-01": ("shinycolors_283_order.html", 0),
+    "26-02": ("shinycolors_283_order.html", 1),
+    "26-03": ("shinycolors_283_order.html", 2),
+    "27-01": ("shinycolors_283pro_kansyasai.html", 0),
+    "27-02": ("shinycolors_283pro_kansyasai.html", 1),
+    "23-01": ("shinycolors_283_xxx.html", 0),
+    "23-02": ("shinycolors_283_xxx.html", 1),
+    "23-03": ("shinycolors_283_xxx.html", 2),
+    "25-01": ("shinycolors_283production_msp.html", 0),
+    "25-02": ("shinycolors_283production_msp.html", 1),
+    "28-01": ("shinycolors_refrac7ions_sb.html", 0),
+    "28-02": ("shinycolors_refrac7ions_sb.html", 1),
+}
+
+# imas-db.jp にページがない公演の歌唱者。livefans の記載による（Ambitious Eve と Spread the Wings!! は記載なし）
+SINGERS_MANUAL = {
+    "03-01": {
+        "We can go now!": ["イルミネーションスターズ"],
+        "NEO THEORY FANTASY": ["アンティーカ"],
+        "ビーチブレイバー": ["放課後クライマックスガールズ"],
+        "Bloomy!": ["アルストロメリア"],
+        "Wandering Dream Chaser": ["ストレイライト"],
+    },
+}
+
 # wiki の曲ページ名 → 日本語曲名（titlejp が空・誤りの曲だけ手で補う）
 SONG_OVERRIDES = {
     "Devitaro no Uta": "デビ太郎のうた",
@@ -217,6 +305,28 @@ def strip_version(title):
     for rx in VERSION_SUFFIX:
         title = rx.sub("", title)
     return title.strip()
+
+
+def live_singers(live, canon, problems):
+    """公演の {曲名: [歌唱者]}。同じ公演で2回以上披露された曲は歌唱者を合わせる。"""
+    if live["id"] in SINGERS_MANUAL:
+        return SINGERS_MANUAL[live["id"]]
+    if live["id"] not in IMASDB:
+        problems.append(f"{live['id']} 歌唱者の取得元なし（IMASDB に追加）")
+        return {}
+    page, index = IMASDB[live["id"]]
+    found = {}
+    for title, performers in imasdb_tables(page)[index]:
+        names, unknown = units.performer_names(performers)
+        if unknown:
+            problems.append(f"{live['id']} 歌唱者を解釈できない: {title} / {unknown}")
+        found.setdefault(norm_key(canon(title)), []).extend(names)
+    singers = {s: units.tidy_performers(found.get(norm_key(s), [])) for s in live["songs"]}
+    missing = [s for s, names in singers.items() if not names]
+    extra = sorted(set(found) - {norm_key(s) for s in live["songs"]})
+    if missing or extra:
+        problems.append(f"{live['id']} imasdb と曲目が不一致: 歌唱者なし={missing} imasdbのみ={extra}")
+    return {s: names for s, names in singers.items() if names}
 
 
 def write_songs(all_songs, unperformed, wiki_pages, by_page, problems):
@@ -305,6 +415,11 @@ def main():
                         f"livefansのみ={[s for s in songs if norm_key(s) not in wk]}")
             entries.append({"id": live_id, "name": name, "date": date, "songs": songs})
         out.append({"id": tour_id, "name": tour_name, "lives": entries})
+
+    # 曲名の表記が決まってから歌唱者を付ける
+    for tour in out:
+        for live in tour["lives"]:
+            live["singers"] = live_singers(live, canon, problems)
 
     dest = Path(__file__).resolve().parent.parent / "data" / "lives.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

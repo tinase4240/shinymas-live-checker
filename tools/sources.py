@@ -3,6 +3,7 @@
 - wiki     : shinycolors.wiki（英語ファンwiki）。曲名はローマ字 → 各曲ページの titlejp で日本語化
 - famitsu  : ファミ通のライブレポート末尾の「セットリスト（敬称略）」ブロック
 - livefans : livefans.jp（ファン投稿のセットリスト）
+- imasdb   : imas-db.jp（アイマスDB。公演ごとの演者つきセットリスト）
 取得結果は tools/.cache/ に保存し、2回目以降はネットワークを使わない。
 """
 import hashlib
@@ -109,6 +110,23 @@ def livefans_songs(event_id):
     if not songs:
         cache_path(url).unlink(missing_ok=True)
     return songs
+
+
+# ---------------------------------------------------------------- imasdb
+def imasdb_tables(page):
+    """ライブイベントのページの表を [[(曲名, 演者の表記), ...], ...] で返す。MC等の「(…)」の行は除く。"""
+    def text(cell):
+        return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", cell))).strip()
+    tables = []
+    for table in re.findall(r'<table class="tracklist".*?</table>',
+                            fetch("https://imas-db.jp/song/event/" + page), re.S):
+        rows = []
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S):
+            cells = [text(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+            if len(cells) == 3 and not cells[1].startswith("("):
+                rows.append((re.sub(r"\s*\(新曲\)$| 〜 感謝のコントレイル$", "", cells[1]), cells[2]))
+        tables.append(rows)
+    return tables
 
 
 # ---------------------------------------------------------------- wiki

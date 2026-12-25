@@ -144,6 +144,7 @@ section { margin: 28px 0; }
 .song-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .song-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .unit-badge { font-size: .72rem; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.unit-badge.singers { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; border-radius: 10px; }
 .link-btn { font: inherit; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .song-count { font-weight: bold; color: var(--accent); white-space: nowrap; min-width: 3em; text-align: right; }
 
