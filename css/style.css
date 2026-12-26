@@ -105,6 +105,9 @@ section { margin: 28px 0; }
 .live-card h4 { margin: 0 0 4px; font-size: .95rem; }
 .live-open { font: inherit; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .live-open:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* 公演名の周りも押せるように、見た目の位置を変えずに判定だけ広げる */
+.live-card .live-open { padding: 12px 14px 6px; margin: -12px -14px -6px; border-radius: 10px; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+.live-card .live-open:hover { color: var(--accent); }
 .live-card.is-clickable:hover { border-color: var(--accent); }
 .live-meta { margin: 0; font-size: .8rem; color: var(--muted); }
 .live-meta.empty { color: var(--warn); }

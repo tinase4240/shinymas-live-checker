@@ -278,13 +278,14 @@ function renderLives() {
 
             const h = document.createElement("h4");
             if (hasSongs(live)) {
-                // キーボードでも開けるようにボタンにする（クリックはカード側でまとめて受ける）
+                // 公演名とその周り（CSS の余白）を押すとセットリストを開く
                 const open = document.createElement("button");
                 open.type = "button";
                 open.className = "live-open";
                 open.textContent = live.name;
                 open.setAttribute("aria-haspopup", "dialog");
                 open.setAttribute("aria-label", `${live.name}のセットリストを表示`);
+                open.addEventListener("click", () => showSetlist(tour, live));
                 h.appendChild(open);
             } else {
                 h.textContent = live.name;
@@ -315,11 +316,11 @@ function renderLives() {
                 persist();
                 update();
             });
-            // カードを押すとセットリストを開く（「参加済み」の行はチェックの切り替えなので除く）
-            if (hasSongs(live)) {
+            // 公演名以外の場所を押すと参加済みを切り替える（label の中はブラウザが切り替えるので除く）
+            if (!upcoming) {
                 card.classList.add("is-clickable");
                 card.addEventListener("click", e => {
-                    if (!e.target.closest("label")) showSetlist(tour, live);
+                    if (!e.target.closest("label, .live-open")) box.click();
                 });
             }
 
