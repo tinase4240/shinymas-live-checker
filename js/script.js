@@ -95,6 +95,13 @@ function applyTheme(theme) {
     const btn = document.getElementById("theme-toggle");
     btn.textContent = dark ? "☀ ライトモード" : "☾ ダークモード";
     btn.setAttribute("aria-pressed", String(dark));
+    // アプリとして開いたときの上部の色を背景に合わせる
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#14161d" : "#f6f7fb";
+}
+
+// オフラインでも開けるようにする（sw.js）。使えない環境では何もしない
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.error(err));
 }
 
 document.addEventListener("DOMContentLoaded", async () => {

@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "シャニマスライブ回収率チェッカー",
+  "short_name": "ライブ回収率",
+  "description": "参加したシャニマスのライブを選ぶと、聴いた曲の回収率と未回収曲がわかる非公式ファンサイト",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#f6f7fb",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

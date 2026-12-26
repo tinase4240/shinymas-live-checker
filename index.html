@@ -11,6 +11,11 @@
     <script>
         try { if (localStorage.getItem("shinymasLiveCollection:theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch { /* 既定のライトのまま */ }
     </script>
+    <meta name="theme-color" content="#f6f7fb">
+    <meta name="apple-mobile-web-app-title" content="ライブ回収率">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/script.js" defer></script>
 </head>
@@ -82,6 +87,7 @@
                     <button class="btn" type="submit">読み込む</button>
                 </form>
                 <p class="sub" id="backup-status" role="status"></p>
+                <p class="sub">ホーム画面に追加すると、アプリのように開けて、電波がなくても見られます。iPhoneではSafariの記録がアプリに引き継がれないことがあります。その場合は、Safariでコピーした引き継ぎURLをアプリの上の欄に貼り付けてください。</p>
             </section>
         </div>
 
