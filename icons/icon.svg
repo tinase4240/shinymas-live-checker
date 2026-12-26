@@ -2,5 +2,11 @@
   <rect width="512" height="512" fill="#3b6fd8"/>
   <circle cx="256" cy="256" r="150" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="36"/>
   <path d="M256 106A150 150 0 1 1 106 256" fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round"/>
-  <path d="M192 260l46 46 86-94" fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- ペンライト（光る部分と持ち手） -->
+  <g transform="rotate(30 256 256) translate(0 14)">
+    <rect x="234" y="168" width="44" height="130" rx="22" fill="#ffe27a"/>
+    <path d="M238 290h36l-5 62a8 8 0 0 1-8 7h-10a8 8 0 0 1-8-7z" fill="#fff"/>
+    <rect x="228" y="280" width="56" height="18" rx="9" fill="#fff"/>
+    <path d="M256 146v-20M212 166l-14-14M300 166l14-14M204 212h-20M308 212h20" stroke="#ffe27a" stroke-width="14" stroke-linecap="round"/>
+  </g>
 </svg>
